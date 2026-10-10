@@ -1,0 +1,123 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #e8f0fe;
+    color: #333;
+}
+
+/* Navigation */
+nav {
+    background: #4f46e5;
+    padding: 18px;
+    text-align: center;
+    border-bottom: 4px solid #312e81;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    margin: 0 10px;
+    padding: 10px 15px;
+    border-radius: 8px;
+}
+
+nav a:hover {
+    background: #312e81;
+}
+
+/* Main Card */
+.container {
+    width: 80%;
+    max-width: 750px;
+    margin: 50px auto;
+    background: white;
+
+    /* BORDER */
+    border: 3px solid #4f46e5;
+
+    /* ROUNDED BORDER */
+    border-radius: 20px;
+
+    /* SHADOW */
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+
+    padding: 40px;
+}
+
+/* Title */
+h1 {
+    text-align: center;
+    color: #3730a3;
+    border-bottom: 2px solid #c7d2fe;
+    padding-bottom: 15px;
+}
+
+/* Profile Card */
+.profile-card {
+    background: #f5f7ff;
+
+    border: 2px solid #a5b4fc;
+    border-left: 8px solid #4f46e5;
+
+    border-radius: 12px;
+
+    padding: 25px;
+    margin-top: 25px;
+}
+
+.profile-card p {
+    font-size: 18px;
+    padding: 10px;
+    margin: 5px 0;
+
+    border-bottom: 1px solid #ddd;
+}
+
+.profile-card p:last-child {
+    border-bottom: none;
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+
+    background: #4f46e5;
+    color: white;
+
+    padding: 12px 20px;
+    margin: 20px 5px 0;
+
+    border: 2px solid #3730a3;
+    border-radius: 10px;
+
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn:hover {
+    background: #312e81;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+
+    .container {
+        width: 92%;
+        padding: 25px;
+    }
+
+    nav a {
+        display: inline-block;
+        margin: 5px;
+    }
+
+    .btn {
+        display: block;
+        text-align: center;
+    }
+}
