@@ -1,60 +1,72 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# StudentSync — Laravel 13 + React Native (Expo)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Finals Project for **Free Elec. 104 - Integrative Programming and Technologies 2**.
+**StudentSync** extends the existing Laravel 13 Student Portal with a Laravel Sanctum REST API (`routes/api.php`) and a cross-platform React Native (Expo) mobile companion app (`mobile/`).
 
-## About Laravel
+## Features
+- **Token-based Authentication:** Register, Login, Logout via Laravel Sanctum with persistent device token storage using `expo-secure-store`.
+- **Real-time Database Sync:** Changes made in the mobile app (adding, editing, changing status, deleting subjects, or updating student profile) immediately reflect on the Laravel web portal.
+- **Full CRUD + Search & Filter:** Browse subjects, view detailed subject cards, create/edit/delete subjects, quick status updates (`enrolled`, `completed`, `dropped`), and edit student profile.
+- **State & Error Handling:** Loading indicators, pull-to-refresh, inline Laravel JSON validation feedback, and configurable API Server URL for local Wi-Fi demos.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Setup Guide
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+### 1. Laravel Backend
+```cmd
+composer install
+composer require laravel/sanctum
+if not exist .env copy .env.example .env
+php artisan key:generate
+if not exist database\database.sqlite type nul > database\database.sqlite
+php artisan migrate:fresh --seed
+php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+> **Note:** Check your laptop's Wi-Fi IPv4 address using `ipconfig`. Make sure your phone and laptop are connected to the same Wi-Fi network.
 
-## Contributing
+### 2. React Native (Expo) Mobile App
+```cmd
+cd mobile
+npm install
+npx expo install expo-asset expo-font
+npx expo start -c
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Update `mobile/src/config/api.js` (or tap **Change Laravel API URL** on the Login screen) to your laptop's IPv4 address:
+```js
+export const DEFAULT_API_URL = 'http://YOUR_LAPTOP_IPV4:8000/api';
+```
 
-## Code of Conduct
+Scan the QR code using **Expo Go** on your physical device.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Demo Account Credentials
+- **Email:** `oliver@student.test`
+- **Password:** `password`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## API Documentation
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# tushi
-this is my project laravel 13
+**Base URL:** `http://<LAPTOP_IPV4>:8000/api`
+**Default Headers:**
+- `Accept: application/json`
+- `Content-Type: application/json`
+- `Authorization: Bearer <token>` *(required on protected endpoints)*
+
+| Method | Endpoint | Auth | Payload / Query | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public | None | Checks API connectivity |
+| `POST` | `/api/register` | Public | `name`, `email`, `password`, `course?`, `year_level?` | Registers a new student and returns Sanctum token |
+| `POST` | `/api/login` | Public | `email`, `password` | Authenticates student and returns Sanctum token |
+| `POST` | `/api/logout` | Bearer | None | Revokes current Sanctum access token |
+| `GET` | `/api/profile` | Bearer | None | Fetches authenticated student profile and subject stats |
+| `PUT` | `/api/profile` | Bearer | `name`, `course`, `year_level`, `bio?` | Updates authenticated student profile |
+| `GET` | `/api/subjects` | Bearer | `?status=enrolled\|completed\|dropped`, `?search=` | Lists authenticated student's subjects and summary counts |
+| `POST` | `/api/subjects` | Bearer | `code`, `title`, `instructor?`, `schedule?`, `units?`, `status?`, `notes?` | Creates a new subject |
+| `GET` | `/api/subjects/{id}` | Bearer | None | Fetches details for a single owned subject |
+| `PUT` | `/api/subjects/{id}` | Bearer | Any updatable subject fields (`code`, `title`, `status`, etc.) | Updates an existing owned subject |
+| `DELETE` | `/api/subjects/{id}` | Bearer | None | Deletes an owned subject |
